@@ -46,3 +46,7 @@ npm run build
 ```
 
 Sortie : `dist/` (publié par Netlify).
+
+### Formulaire de contact
+
+Le formulaire (`/contact`) utilise [Netlify Forms](https://docs.netlify.com/manage/forms/setup/). Après déploiement, dans **Site configuration → Forms → Form notifications**, ajoute une notification e-mail vers `collectif.becut@proton.me`.

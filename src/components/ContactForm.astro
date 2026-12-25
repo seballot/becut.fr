@@ -1,0 +1,161 @@
+---
+const formName = "contact";
+const showSuccess = Astro.url.searchParams.get("sent") === "1";
+---
+
+<div class="contact-form-wrap">
+  <p class="form-success" hidden={!showSuccess} role="status">
+    Merci, votre message a bien été envoyé. Nous vous répondrons dès que possible.
+  </p>
+
+  <form
+    class:list={["contact-form", { "is-hidden": showSuccess }]}
+    name={formName}
+    method="POST"
+    action="/contact/?sent=1"
+    data-netlify="true"
+    data-netlify-honeypot="bot-field"
+  >
+    <input type="hidden" name="form-name" value={formName} />
+
+    <p class="hp-field" aria-hidden="true">
+      <label>
+        Ne pas remplir
+        <input name="bot-field" type="text" tabindex="-1" autocomplete="off" />
+      </label>
+    </p>
+
+    <label>
+      Nom
+      <input name="name" type="text" required autocomplete="name" />
+    </label>
+
+    <label>
+      E-mail
+      <input name="email" type="email" required autocomplete="email" />
+    </label>
+
+    <label>
+      Message
+      <textarea name="message" rows="6" required></textarea>
+    </label>
+
+    <button type="submit" class="btn btn-primary">Envoyer</button>
+    <p class="form-error" hidden role="alert">
+      L’envoi a échoué. Réessayez ou contactez-nous par un autre moyen.
+    </p>
+  </form>
+</div>
+
+<script>
+  const wrap = document.querySelector(".contact-form-wrap");
+  const form = wrap?.querySelector<HTMLFormElement>(".contact-form");
+  const successEl = wrap?.querySelector<HTMLParagraphElement>(".form-success");
+  const errorEl = wrap?.querySelector<HTMLParagraphElement>(".form-error");
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorEl?.setAttribute("hidden", "");
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+
+    const body = new URLSearchParams(new FormData(form)).toString();
+
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      });
+
+      if (!response.ok) throw new Error("submit failed");
+
+      form.classList.add("is-hidden");
+      successEl?.removeAttribute("hidden");
+    } catch {
+      errorEl?.removeAttribute("hidden");
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .contact-form-wrap {
+    margin-block: 1.25rem 2rem;
+  }
+
+  .contact-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 36rem;
+    margin: 0;
+  }
+
+  .contact-form.is-hidden {
+    display: none;
+  }
+
+  .contact-form label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+  }
+
+  .contact-form input,
+  .contact-form textarea {
+    font: inherit;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid rgb(29 41 44 / 22%);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--neutral-color);
+  }
+
+  .contact-form input:focus-visible,
+  .contact-form textarea:focus-visible {
+    border-color: var(--secondary-color);
+  }
+
+  .contact-form textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  .contact-form .btn-primary {
+    justify-self: start;
+    margin-top: 0.25rem;
+  }
+
+  .contact-form .btn-primary:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .hp-field {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .form-success {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius);
+    background: rgb(209 150 51 / 15%);
+    color: var(--neutral-color);
+    font-weight: 600;
+  }
+
+  .form-error {
+    margin: 0;
+    color: var(--secondary-color);
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,33 +1,41 @@
 <footer class="site-footer">
-  <div class="footer-inner">
-    <a href="https://www.facebook.com/CollectifBecut" rel="noopener noreferrer"
-      >Facebook</a
-    >
-    <a
-      href="https://www.instagram.com/ca.casse.pas.4pattes.a.1becut"
-      rel="noopener noreferrer">Instagram</a
-    >
-    <a href="https://framagroupes.org/sympa/subscribe/info-becut" rel="noopener"
-      >S'abonner à la lettre info</a
-    >
-  </div>
+  <nav class="footer-inner page-shell" aria-label="Réseaux sociaux et lettre info">
+    <a href="https://www.facebook.com/CollectifBecut" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M14 22v-9h3l.5-3.5H14V7.25c0-1 .4-1.75 1.8-1.75H18V2.4a28 28 0 0 0-3-.2c-3 0-5 1.8-5 5.2v2.1H7V13h3v9z" />
+      </svg>
+      Facebook
+    </a>
+    <a href="https://www.instagram.com/ca.casse.pas.4pattes.a.1becut" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+      Instagram
+    </a>
+    <a href="https://framagroupes.org/sympa/subscribe/info-becut" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.5" y="5" width="19" height="14" rx="2" />
+        <path d="m3.5 6.5 8.5 6.25 8.5-6.25" />
+      </svg>
+      S'abonner à la lettre info
+    </a>
+  </nav>
 </footer>
 
 <style>
   .site-footer {
     background: var(--neutral-color);
-    margin-top: 3rem;
-    padding: 1.5rem 1.25rem;
+    padding-block: clamp(1.5rem, 3vw, 2rem);
   }
 
   .footer-inner {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem 2rem;
+    gap: 0.125rem clamp(1rem, 3vw, 2rem);
     justify-content: center;
     align-items: center;
-    max-width: var(--page-max-width);
-    margin: 0 auto;
   }
 
   .site-footer a {
@@ -36,9 +44,28 @@
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+    gap: 0.4em;
+    font-weight: 600;
+  }
+
+  .site-footer svg {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+
+  .site-footer a:focus-visible {
+    outline-color: var(--neutral-light-color);
   }
 
   .site-footer a:hover {
     text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 34rem) {
+    .footer-inner {
+      flex-direction: column;
+    }
   }
 </style>

@@ -58,7 +58,7 @@ const { poster, horns, alt = "Affiche du Bal de l'imprononçable" } = Astro.prop
     display: grid;
     place-items: center;
     width: 100%;
-    padding: 1.5rem 1rem;
+    padding: 2rem var(--page-gutter) clamp(2.5rem, 5vw, 4rem);
     perspective: 1400px;
     perspective-origin: 50% 45%;
   }

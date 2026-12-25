@@ -1,38 +1,34 @@
----
-/** Global dialog + script; act cards trigger via data-act-open */
----
-
-<dialog id="act-dialog" class="act-dialog">
+<dialog id="act-dialog" class="act-dialog" aria-labelledby="act-dialog-title">
   <div class="act-dialog-inner">
-    <button type="button" class="act-dialog-close" aria-label="Fermer"
-      >&times;</button
-    >
-    <div id="act-dialog-body"></div>
+    <header class="act-dialog-header">
+      <h2 id="act-dialog-title" class="act-dialog-title"></h2>
+      <button type="button" class="act-dialog-close" aria-label="Fermer" autofocus>&times;</button>
+    </header>
+    <div id="act-dialog-body" class="act-dialog-body"></div>
   </div>
 </dialog>
 
 <script>
-  const dialog = document.getElementById("act-dialog") as HTMLDialogElement;
+  const dialog = document.querySelector<HTMLDialogElement>("#act-dialog");
+  const heading = document.getElementById("act-dialog-title");
   const body = document.getElementById("act-dialog-body");
-
-  function closeDialog() {
-    dialog?.close();
-    if (body) body.innerHTML = "";
-  }
-
-  document.querySelector(".act-dialog-close")?.addEventListener("click", closeDialog);
-  dialog?.addEventListener("click", (e) => {
-    if (e.target === dialog) closeDialog();
+  const dateFormatter = new Intl.DateTimeFormat(navigator.languages, {
+    dateStyle: "full",
+    timeZone: "UTC",
   });
-  dialog?.addEventListener("cancel", () => {
-    if (body) body.innerHTML = "";
+
+  dialog?.querySelector(".act-dialog-close")?.addEventListener("click", () => dialog.close());
+  dialog?.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener("close", () => {
+    if (!dialog.open) body?.replaceChildren();
   });
 
   document.addEventListener("click", (e) => {
-    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-act-open]");
-    if (!target || !body || !dialog) return;
-    e.preventDefault();
-    const raw = target.getAttribute("data-act");
+    const target = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-act-open]") : null;
+    const raw = target?.dataset.act;
+    if (!body || !heading || !dialog || dialog.open) return;
     if (!raw) return;
     let act: {
       title: string;
@@ -41,37 +37,68 @@
       description: string;
       website: string;
       youtube: string;
-      image: string;
     };
     try {
       act = JSON.parse(raw);
     } catch {
       return;
     }
-    const { title, time, date, description: desc, website, youtube, image } = act;
+    const { title, time, date, description, website, youtube } = act;
+    heading.textContent = title;
+    body.replaceChildren();
 
-    const paras = desc.split("\n\n").filter(Boolean);
-    body.innerHTML = `
-      ${image ? `<img class="act-dialog-img" src="${image}" alt="" loading="lazy" />` : ""}
-      <h2 class="act-dialog-title">${escapeHtml(title)}</h2>
-      ${date || time ? `<p class="act-dialog-meta"><strong>${escapeHtml(date)}</strong> ${escapeHtml(time)}</p>` : ""}
-      ${paras.map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("")}
-      ${website ? `<p><a href="${escapeAttr(website)}" rel="noopener noreferrer" target="_blank">Site web</a></p>` : ""}
-      ${youtube ? `<div class="act-dialog-video"><iframe src="${escapeAttr(youtube)}" title="Vidéo YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : ""}
-    `;
+    if (youtube) {
+      const video = document.createElement("iframe");
+      video.className = "act-dialog-video";
+      video.src = youtube;
+      video.title = `Vidéo YouTube — ${title}`;
+      video.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      video.allowFullscreen = true;
+      body.append(video);
+    }
+
+    if (date || time) {
+      const schedule = document.createElement("p");
+      if (date) {
+        const day = new Date(`${date}T00:00:00Z`);
+        const valid = !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === date;
+        const label = document.createElement("strong");
+        if (valid) {
+          const dateElement = document.createElement("time");
+          dateElement.dateTime = date;
+          dateElement.lang = dateFormatter.resolvedOptions().locale;
+          dateElement.textContent = dateFormatter.format(day);
+          label.append(dateElement);
+        } else {
+          label.textContent = date;
+        }
+        schedule.append(label);
+      }
+      if (time) schedule.append(date ? ` — ${time}` : time);
+      body.append(schedule);
+    }
+
+    for (const text of description.trim().split(/\r?\n(?:[ \t]*\r?\n)+/).filter(Boolean)) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      body.append(paragraph);
+    }
+
+    if (website) {
+      const link = document.createElement("a");
+      link.href = website;
+      if (["http:", "https:"].includes(link.protocol)) {
+        const paragraph = document.createElement("p");
+        link.rel = "noopener noreferrer";
+        link.target = "_blank";
+        link.textContent = "Site web";
+        paragraph.append(link);
+        body.append(paragraph);
+      }
+    }
     dialog.showModal();
+    body.scrollTop = 0;
   });
-
-  function escapeHtml(s: string) {
-    return s
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-  function escapeAttr(s: string) {
-    return escapeHtml(s).replace(/'/g, "&#39;");
-  }
 </script>
 
 <style>
@@ -83,6 +110,8 @@
     max-width: min(42rem, 100vw - 1rem);
     width: 100%;
     max-height: min(90dvh, 900px);
+    overflow: hidden;
+    color: var(--neutral-color);
   }
 
   .act-dialog::backdrop {
@@ -90,54 +119,62 @@
   }
 
   .act-dialog-inner {
-    padding: 1.25rem;
-    overflow-y: auto;
-    max-height: min(90dvh, 900px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: inherit;
+  }
+
+  .act-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem clamp(1rem, 3vw, 1.5rem);
+    background: var(--neutral-light-color);
+    color: var(--primary-color);
+  }
+
+  .act-dialog-title {
+    color: inherit;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .act-dialog-close {
-    position: sticky;
-    top: 0;
-    float: right;
+    flex: none;
     border: none;
-    background: var(--neutral-light-color);
+    background: #fff;
+    color: inherit;
     width: 44px;
     height: 44px;
     border-radius: 50%;
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
-    z-index: 1;
   }
 
-  :global(.act-dialog-img) {
-    width: 100%;
-    border-radius: var(--radius);
-    margin-bottom: 1rem;
+  .act-dialog-body {
+    overflow-y: auto;
+    padding: 1rem clamp(1rem, 3vw, 1.5rem) 1.25rem;
   }
 
-  :global(.act-dialog-title) {
-    text-align: left;
-    margin: 0 0 0.5rem;
-    clear: both;
+  .act-dialog-body :global(p) {
+    margin: 0;
+    white-space: pre-line;
   }
 
-  :global(.act-dialog-meta) {
-    margin: 0 0 1rem;
-  }
-
-  :global(.act-dialog-video) {
-    position: relative;
-    aspect-ratio: 16 / 9;
+  .act-dialog-body > :global(:not(:first-child)) {
     margin-top: 1rem;
   }
 
-  :global(.act-dialog-video iframe) {
-    position: absolute;
-    inset: 0;
+  .act-dialog-body :global(.act-dialog-video) {
+    display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 16 / 9;
     border: 0;
+    border-radius: var(--radius);
+    background: var(--neutral-color);
   }
 
   @media (max-width: 640px) {
@@ -149,7 +186,7 @@
     }
 
     .act-dialog-inner {
-      max-height: 100dvh;
+      height: 100%;
     }
   }
 </style>

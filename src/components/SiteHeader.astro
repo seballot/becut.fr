@@ -1,13 +1,27 @@
 ---
 import { balEditions, rdvEvents } from "../data/nav";
 
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const navItems = [
+  { label: "L'asso", href: "/asso" },
+  {
+    label: "Le Bal de l'imprononçable",
+    id: "sub-bal",
+    links: balEditions.map(({ year, label }) => ({ href: `/bal-imprononcable/${year}`, label })),
+  },
+  {
+    label: "Les Rendez-vous du Bécut",
+    id: "sub-rdv",
+    links: rdvEvents.map(({ n, label }) => ({ href: `/rdv-becut/${n}`, label })),
+  },
+  { label: "Contact", href: "/contact" },
+];
 ---
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="/" class="brand" aria-label="Accueil">
-      <img src="/images/logo.png" alt="" width="72" height="73" />
+    <a href="/" class="brand" aria-label="Accueil" aria-current={currentPath === "/" ? "page" : undefined}>
+      <img src="/images/logo.png" alt="" width="55" height="56" />
     </a>
     <button
       type="button"
@@ -21,92 +35,97 @@ const currentPath = Astro.url.pathname;
     </button>
     <nav id="site-nav" class="site-nav" aria-label="Principal">
       <ul class="nav-list">
-        <li>
-          <a href="/asso" class:list={[{ active: currentPath === "/asso" }]}
-            >L'asso</a>
-        </li>
-        <li class="has-sub">
-          <button
-            type="button"
-            class="sub-toggle"
-            aria-expanded="false"
-            data-sub="bal">Le Bal de l'imprononçable</button
-          >
-          <ul class="sub-menu" id="sub-bal">
-            {
-              balEditions.map((b) => (
+        {navItems.map((item) => item.links ? (
+          <li class="has-sub">
+            <button
+              type="button"
+              class:list={["nav-link", "sub-toggle", { "current-section": item.links.some(({ href }) => href === currentPath) }]}
+              aria-expanded="false"
+              aria-controls={item.id}
+            >
+              {item.label}<span class="caret" aria-hidden="true"></span>
+            </button>
+            <ul class="sub-menu" id={item.id} hidden>
+              {item.links.map(({ href, label }) => (
                 <li>
-                  <a
-                    href={`/bal-imprononcable/${b.year}`}
-                    class:list={[
-                      {
-                        active:
-                          currentPath === `/bal-imprononcable/${b.year}`,
-                      },
-                    ]}
-                  >
-                    {b.label}
+                  <a href={href} aria-current={currentPath === href ? "page" : undefined}>
+                    {label}
                   </a>
                 </li>
-              ))
-            }
-          </ul>
-        </li>
-        <li class="has-sub">
-          <button
-            type="button"
-            class="sub-toggle"
-            aria-expanded="false"
-            data-sub="rdv">Les Rendez-vous du Bécut</button
-          >
-          <ul class="sub-menu" id="sub-rdv">
-            {
-              rdvEvents.map((r) => (
-                <li>
-                  <a
-                    href={`/rdv-becut/${r.n}`}
-                    class:list={[
-                      { active: currentPath === `/rdv-becut/${r.n}` },
-                    ]}
-                  >
-                    {r.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </li>
-        <li>
-          <a
-            href="/contact"
-            class:list={[{ active: currentPath === "/contact" }]}>Contact</a
-          >
-        </li>
+              ))}
+            </ul>
+          </li>
+        ) : (
+          <li>
+            <a class="nav-link" href={item.href} aria-current={currentPath === item.href ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
   </div>
 </header>
 
 <script>
-  const header = document.querySelector(".site-header");
-  const menuToggle = document.getElementById("menu-toggle");
-  const nav = document.getElementById("site-nav");
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const menuToggle = document.querySelector<HTMLButtonElement>("#menu-toggle");
+  const wide = matchMedia("(min-width: 62rem)");
 
-  menuToggle?.addEventListener("click", () => {
-    const open = header?.classList.toggle("nav-open");
-    menuToggle.setAttribute("aria-expanded", String(!!open));
-  });
+  if (header && menuToggle) {
+    let activeToggle: HTMLButtonElement | null = null;
 
-  document.querySelectorAll(".sub-toggle").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-sub");
-      const sub = document.getElementById(`sub-${key}`);
-      if (!sub) return;
-      const expanded = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!expanded));
-      sub.classList.toggle("sub-open", !expanded);
+    function setSubmenu(toggle: HTMLButtonElement, open: boolean) {
+      const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+      if (!panel) return;
+      toggle.setAttribute("aria-expanded", String(open));
+      panel.hidden = !open;
+      activeToggle = open ? toggle : null;
+    }
+
+    const setMobileMenu = (open: boolean) => {
+      header.classList.toggle("nav-open", open);
+      menuToggle.setAttribute("aria-expanded", String(open));
+      if (!open && activeToggle) setSubmenu(activeToggle, false);
+    };
+
+    menuToggle.addEventListener("click", () => setMobileMenu(!header.classList.contains("nav-open")));
+    header.querySelectorAll<HTMLButtonElement>(".sub-toggle").forEach((toggle) => {
+      toggle.addEventListener("click", () => {
+        const open = activeToggle !== toggle;
+        if (activeToggle) setSubmenu(activeToggle, false);
+        if (open) setSubmenu(toggle, true);
+      });
     });
-  });
+
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !header.contains(event.target)) setMobileMenu(false);
+    });
+
+    header.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) {
+        setMobileMenu(false);
+      } else if (activeToggle && event.relatedTarget instanceof Node && !activeToggle.parentElement?.contains(event.relatedTarget)) {
+        setSubmenu(activeToggle, false);
+      }
+    });
+
+    header.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (activeToggle) {
+        const toggle = activeToggle;
+        setSubmenu(toggle, false);
+        toggle.focus();
+        event.preventDefault();
+      } else if (!wide.matches && header.classList.contains("nav-open")) {
+        setMobileMenu(false);
+        menuToggle.focus();
+        event.preventDefault();
+      }
+    });
+
+    wide.addEventListener("change", () => setMobileMenu(false));
+  }
 </script>
 
 <style>
@@ -115,29 +134,40 @@ const currentPath = Astro.url.pathname;
     top: 0;
     z-index: 100;
     background: #fff;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 0 rgb(29 41 44 / 8%);
   }
 
   .header-inner {
-    max-width: var(--page-max-width);
-    margin: 0 auto;
-    padding: 0.5rem 1rem;
-    display: flex;
+    min-height: var(--nav-height);
+    padding-inline: var(--page-gutter);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 1rem;
+  }
+
+  .brand {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    border-radius: 50%;
   }
 
   .brand img {
     display: block;
-    width: 4rem;
+    width: 3.4375rem;
     height: auto;
   }
 
   .menu-toggle {
-    margin-left: auto;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    display: grid;
+    place-items: center;
     min-width: 44px;
     min-height: 44px;
-    border: none;
+    border: 0;
+    border-radius: var(--radius);
     background: transparent;
     cursor: pointer;
     padding: 0.5rem;
@@ -168,6 +198,18 @@ const currentPath = Astro.url.pathname;
     top: 6px;
   }
 
+  .menu-toggle[aria-expanded="true"] .menu-bars {
+    background: transparent;
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-bars::before {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-bars::after {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
   .site-nav {
     display: none;
     position: absolute;
@@ -175,7 +217,7 @@ const currentPath = Astro.url.pathname;
     right: 0;
     top: 100%;
     background: #fff;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 18px rgb(29 41 44 / 12%);
     max-height: calc(100dvh - var(--nav-height));
     overflow-y: auto;
   }
@@ -187,74 +229,107 @@ const currentPath = Astro.url.pathname;
   .nav-list {
     list-style: none;
     margin: 0;
-    padding: 0.5rem 0;
+    padding: 0.5rem var(--page-gutter);
   }
 
-  .nav-list a,
-  .sub-toggle {
-    display: block;
-    padding: 0.75rem 1.25rem;
+  .nav-link,
+  .sub-menu a {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
     min-height: 44px;
     color: var(--neutral-color);
     text-decoration: none;
+    font: inherit;
     font-weight: 600;
-    width: 100%;
     text-align: left;
-    border: none;
-    background: none;
-    font-family: inherit;
-    font-size: 1rem;
+    line-height: 1.4;
+    border-radius: var(--radius);
+  }
+
+  .sub-toggle {
+    justify-content: space-between;
+    gap: 0.55rem;
+    width: 100%;
+    border: 0;
+    background: transparent;
     cursor: pointer;
   }
 
-  .nav-list a:hover,
-  .nav-list a.active {
+  .nav-link:hover,
+  .nav-link[aria-expanded="true"],
+  .nav-link[aria-current="page"],
+  .current-section,
+  .sub-menu a:hover,
+  .sub-menu a[aria-current="page"] {
     color: var(--primary-color);
+    background: var(--neutral-light-color);
+  }
+
+  .site-header :focus-visible {
+    outline-color: var(--primary-color);
+  }
+
+  .caret {
+    flex: none;
+    width: 0.42em;
+    height: 0.42em;
+    margin-bottom: 0.2em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .sub-toggle[aria-expanded="true"] .caret {
+    margin-bottom: -0.2em;
+    transform: rotate(225deg);
   }
 
   .sub-menu {
     list-style: none;
-    margin: 0;
-    padding: 0 0 0.5rem;
-    background: var(--neutral-light-color);
-    display: none;
-  }
-
-  .sub-menu.sub-open {
-    display: block;
+    margin: 0.25rem 0 0.5rem 0.75rem;
+    padding: 0 0 0 0.5rem;
+    border-inline-start: 2px solid var(--primary-color);
   }
 
   .sub-menu a {
-    font-weight: 500;
-    font-size: 0.95rem;
-    padding-left: 2rem;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
   }
 
-  @media (min-width: 992px) {
+  @media (min-width: 62rem) {
+    .header-inner {
+      min-height: var(--nav-height-wide);
+    }
+
+    .brand {
+      grid-column: 1;
+      justify-self: start;
+    }
+
     .menu-toggle {
       display: none;
     }
 
     .site-nav {
       display: block;
+      grid-column: 2;
+      grid-row: 1;
       position: static;
-      border: none;
       max-height: none;
       overflow: visible;
-      margin-left: auto;
+      box-shadow: none;
     }
 
     .nav-list {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: clamp(0.25rem, 0.8vw, 0.75rem);
       padding: 0;
     }
 
-    .nav-list a,
-    .sub-toggle {
-      padding: 0.5rem 0.85rem;
-      width: auto;
+    .nav-link {
+      padding-inline: clamp(0.75rem, 1.5vw, 1.65rem);
     }
 
     .has-sub {
@@ -263,18 +338,25 @@ const currentPath = Astro.url.pathname;
 
     .sub-menu {
       position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 16rem;
-      box-shadow: var(--shadow-card);
+      inset-block-start: calc(100% + 0.5rem);
+      inset-inline-start: 0;
+      width: max-content;
+      min-width: max(100%, 10rem);
+      max-width: 24rem;
+      max-height: calc(100dvh - var(--nav-height-wide));
+      overflow-y: auto;
+      margin: 0;
+      padding: 0.375rem;
+      background: #fff;
+      border: 1px solid rgb(29 41 44 / 12%);
       border-radius: var(--radius);
-      z-index: 50;
+      box-shadow: 0 8px 20px rgb(29 41 44 / 15%);
     }
 
-    .has-sub:hover .sub-menu,
-    .has-sub:focus-within .sub-menu,
-    .sub-toggle[aria-expanded="true"] + .sub-menu {
-      display: block;
+    .sub-menu a {
+      min-height: 2.25rem;
+      padding: 0.375rem 0.75rem;
+      outline-offset: -2px;
     }
   }
 </style>

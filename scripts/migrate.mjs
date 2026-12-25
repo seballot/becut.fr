@@ -257,7 +257,7 @@ async function migrateStatic() {
   const heroWebp = path.join(PUBLIC, "images/home/hero.webp");
   const heroJpg = path.join(PUBLIC, "images/home/hero.jpg");
   try {
-    await sharp(heroJpg).resize(2000, 1200, { fit: "cover" }).webp({ quality: 82 }).toFile(heroWebp);
+    await sharp(heroJpg).resize({ width: 2000, withoutEnlargement: true }).webp({ quality: 82 }).toFile(heroWebp);
   } catch {
     /* optional */
   }

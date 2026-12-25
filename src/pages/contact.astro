@@ -1,13 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactForm from "../components/ContactForm.astro";
 ---
 
 <BaseLayout title="Contact">
-  <article class="prose contact-page">
+  <article class="page-shell contact-page">
     <h1>Nous contacter</h1>
     <p>
-      <a href="mailto:collectif.becut@protonmail.com">collectif.becut@protonmail.com</a>
+      Une question, une proposition&nbsp;? Écrivez-nous via le formulaire ci-dessous.
     </p>
+    <ContactForm />
     <p>
       Association Ça casse pas quatre pattes à un Bécut<br />
       960 chemin de la lande<br />
@@ -18,10 +20,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <style>
   .contact-page {
-    padding: 2.5rem 1.25rem 3rem;
-  }
-
-  .contact-page h1 {
-    text-align: center;
+    padding-block: 1.75rem 3rem;
   }
 </style>

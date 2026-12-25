@@ -3,7 +3,7 @@
 @font-face {
   font-family: "Lumios Marker";
   src: url("/fonts/lumios-marker.woff2") format("woff2");
-  font-weight: 100 900;
+  font-weight: 800;
   font-style: normal;
   font-display: swap;
 }
@@ -15,7 +15,13 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 1rem);
+}
+
+@media (min-width: 62rem) {
+  html {
+    scroll-padding-top: calc(var(--nav-height-wide) + 1rem);
+  }
 }
 
 body {
@@ -43,35 +49,55 @@ a {
   color: var(--secondary-color);
 }
 
+:focus-visible {
+  outline: 2px solid var(--secondary-color);
+  outline-offset: 3px;
+}
+
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   font-family: var(--main-title-fontfamily);
-  font-weight: 400;
-  line-height: 1.2;
+  font-weight: 800;
+  line-height: 1.1;
   color: var(--primary-color);
+  margin-top: 0;
+  margin-bottom: 0.5em;
 }
 
 h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.4rem, 1.7rem + 2.8vw, 3.8rem);
+  letter-spacing: -0.5px;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  text-align: center;
-  margin: 2rem 0 1rem;
+  font-size: clamp(2rem, 1.25rem + 3vw, 3.5625rem);
 }
 
 h3 {
-  font-size: clamp(1.35rem, 3vw, 2rem);
-  color: var(--primary-color);
+  font-size: clamp(1.7rem, 1.1rem + 2.3vw, 2.96875rem);
+}
+
+h4 {
+  font-size: 1.2rem;
+}
+
+.page-shell {
+  width: var(--page-width);
+  margin-inline: auto;
+}
+
+.section-band h2 {
+  text-align: center;
+  color: var(--neutral-color);
 }
 
 .prose {
-  max-width: var(--content-max-width);
+  width: min(var(--page-width), var(--content-max-width));
   margin-inline: auto;
-  padding: 0 1.25rem;
 }
 
 .prose p {
@@ -80,20 +106,24 @@ h3 {
 
 .section-band {
   background: var(--neutral-light-color);
-  padding: 2.5rem 1.25rem;
-  margin: 2rem 0;
+  padding-block: var(--section-padding);
 }
 
 .section-band .prose {
   text-align: center;
 }
 
+.section-band .prose > :last-child {
+  margin-bottom: 0;
+}
+
 .btn {
-  display: inline-block;
-  padding: 0.65rem 1.35rem;
-  border-radius: 2rem;
-  font-family: var(--main-text-fontfamily);
-  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5em 1em;
+  border-radius: var(--radius);
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
   border: none;
@@ -109,12 +139,12 @@ h3 {
 }
 
 .btn-primary:hover {
-  filter: brightness(1.05);
+  background: #e1ab52;
 }
 
 .btn-neutral {
-  background: var(--neutral-soft-color);
-  color: #fff;
+  background: var(--neutral-color);
+  color: var(--neutral-light-color);
 }
 
 .btn-neutral:hover {

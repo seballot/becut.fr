@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout title="L'association">
   <section class="section-band">
-    <div class="prose">
+    <div class="prose asso-intro">
       <p>
         Nous souhaitons promouvoir et valoriser la <strong>culture vivante des danses
         dites trad/folk</strong>, autant dans les pratiques artistiques que sociales :
@@ -19,8 +19,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
   </section>
 
-  <section class="asso-grid">
-    <div class="prose">
+  <section class="asso-grid page-shell">
+    <div>
       <h2>Qui se cache derrière tout ça ?</h2>
       <p>
         Notre association réunit quatre dans'heureuses des Landes vivants et/ou actifs sur
@@ -43,7 +43,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     />
   </section>
 
-  <section class="asso-name">
+  <section class="asso-name page-shell">
     <img
       src="/images/asso/logo-association.png"
       alt="Logo de l'association"
@@ -51,7 +51,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       height={300}
       loading="lazy"
     />
-    <div class="prose">
+    <div>
       <h2>Pourquoi ce nom d'association ?</h2>
       <p>
         Tout d'abord « Quatre », c'est nous mais c'est aussi le chiffre que l'on ne dit pas,
@@ -73,45 +73,52 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <style>
-  .asso-grid {
+  .asso-intro {
+    width: var(--page-width);
+  }
+
+  .asso-grid,
+  .asso-name {
     display: grid;
-    gap: 2rem;
-    max-width: var(--page-max-width);
-    margin: 2rem auto;
-    padding: 0 1.25rem;
+    gap: clamp(1.25rem, 5vw, 4rem);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
     align-items: center;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .asso-grid {
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    }
+
+    .asso-name {
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
     }
   }
 
   .team-photo {
     border-radius: 50%;
+    aspect-ratio: 1;
+    object-fit: cover;
     width: min(100%, 400px);
-    margin: 0 auto;
-    display: block;
   }
 
   .asso-name {
-    display: grid;
-    gap: 1.5rem;
-    max-width: var(--page-max-width);
-    margin: 2rem auto 3rem;
-    padding: 0 1.25rem;
-    align-items: start;
+    padding-top: 0;
   }
 
-  @media (min-width: 768px) {
-    .asso-name {
-      grid-template-columns: minmax(12rem, 300px) 1fr;
-    }
+  .asso-grid img,
+  .asso-name img {
+    display: block;
+    justify-self: center;
   }
 
-  .asso-name h2,
-  .asso-grid h2 {
-    text-align: left;
+  .asso-grid p,
+  .asso-name p {
+    margin: 0 0 1rem;
+  }
+
+  .asso-grid p:last-child,
+  .asso-name p:last-child {
+    margin-bottom: 0;
   }
 </style>

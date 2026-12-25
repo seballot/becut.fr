@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Affiche3D from "../../components/Affiche3D.astro";
 import ActGrid from "../../components/ActGrid.astro";
 import ActDialog from "../../components/ActDialog.astro";
+import BalIntro from "../../components/BalIntro.astro";
 
 export async function getStaticPaths() {
   const entries = await getCollection("bal");
@@ -27,20 +28,16 @@ const practical2027 = year === 2027;
     d.affiche3d ? (
       <Affiche3D poster={d.posterImage} horns={d.hornsImage} />
     ) : (
-      <p class="poster-wrap">
-        <img src={d.posterImage} alt={`Affiche ${year}`} width={780} height={544} />
+      <p class="poster-wrap page-shell">
+        <img src={d.posterImage} alt={`Affiche ${year}`} width={385} height={544} />
       </p>
     )
   }
 
-  <section class="section-band bal-intro">
-    <header class="prose bal-title">
-      <h1>{d.title}</h1>
-    </header>
-    <article class="prose bal-body">
-      <Content components={{ ActGrid }} />
-    </article>
-  </section>
+  <article class="bal-body">
+    {year === 2026 && <h1 class="sr-only">{d.title}</h1>}
+    <Content components={{ ActGrid, BalIntro }} />
+  </article>
 
   <section class="section-band">
     <div class="prose">
@@ -115,37 +112,44 @@ const practical2027 = year === 2027;
 
 <style>
   .poster-wrap {
-    margin: 1.5rem auto;
-    padding: 0 1rem;
+    margin-block: 1.75rem 2.5rem;
     text-align: center;
-    max-width: 42rem;
   }
 
-  .bal-title h1 {
+  .bal-body > :global(:not(.section-band, .sr-only)) {
+    width: var(--page-width);
+    margin-inline: auto;
+  }
+
+  .bal-body {
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .bal-body > :global(h2) {
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .bal-body > :global(h3) {
+    color: var(--neutral-color);
+    margin-top: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .bal-body > :global(h3 + p) {
     margin-top: 0;
   }
 
-  .bal-body :global(h2) {
-    margin-top: 2.5rem;
-  }
-
-  .bal-body :global(h3) {
-    text-align: center;
-    font-family: var(--main-text-fontfamily);
-    font-weight: 600;
-    color: var(--neutral-color);
-    font-size: 1.1rem;
-  }
-
   .bal-body :global(.ticket-cta) {
-    text-align: center;
-    margin: 2rem 0;
-    list-style: none;
+    margin-top: 1.5rem;
   }
 
   .partners {
-    padding: 2rem 1.25rem 3rem;
+    padding-block: var(--section-padding) clamp(2.5rem, 5vw, 4rem);
     text-align: center;
+  }
+
+  .partners h2 {
+    color: var(--neutral-color);
   }
 
   .partners img {

@@ -1,0 +1,17 @@
+<section class="section-band bal-intro">
+  <div class="prose">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .bal-intro :global(h1) {
+    margin-bottom: 0.25em;
+    text-wrap: balance;
+  }
+
+  .bal-intro :global(.bal-date) {
+    font-size: clamp(1.15rem, 3vw, 1.65rem);
+    margin-bottom: 1.25rem;
+  }
+</style>
