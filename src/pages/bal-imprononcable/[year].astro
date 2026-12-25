@@ -40,18 +40,6 @@ const practical2027 = year === 2027;
     <article class="prose bal-body">
       <Content components={{ ActGrid }} />
     </article>
-    {
-      d.ticketLabel && (
-        <p class="ticket-cta">
-          <a
-            href={d.ticketUrl ?? "#"}
-            class:list={["btn", "btn-primary", { disabled: !d.ticketUrl }]}
-          >
-            {d.ticketLabel}
-          </a>
-        </p>
-      )
-    }
   </section>
 
   <section class="section-band">
@@ -149,14 +137,10 @@ const practical2027 = year === 2027;
     font-size: 1.1rem;
   }
 
-  .ticket-cta {
+  .bal-body :global(.ticket-cta) {
     text-align: center;
-    margin: 2rem 0 0;
-  }
-
-  .btn.disabled {
-    pointer-events: none;
-    opacity: 0.85;
+    margin: 2rem 0;
+    list-style: none;
   }
 
   .partners {
