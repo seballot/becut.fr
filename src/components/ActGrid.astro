@@ -1,0 +1,130 @@
+---
+import { resolveActs, youtubeEmbedUrl } from "../lib/acts";
+
+interface Props {
+  year: number;
+  ids: string[];
+}
+
+const { year, ids } = Astro.props;
+const acts = await resolveActs(year, ids);
+---
+
+<ul class="act-grid" role="list">
+  {
+    acts.map(({ data }) => {
+      const embed = youtubeEmbedUrl(data.youtube);
+      const desc = data.description ?? "";
+      const fullImg = data.imageFull ?? data.imageCard;
+      const payload = JSON.stringify({
+        title: data.title,
+        time: data.time ?? "",
+        date: data.date ?? "",
+        description: desc,
+        website: data.website || "",
+        youtube: embed ?? "",
+        image: fullImg,
+      });
+      return (
+        <li>
+          <button
+            type="button"
+            class="act-card"
+            data-act-open
+            data-act={payload}
+          >
+            <span class="act-card-visual">
+              <img src={data.imageCard} alt="" loading="lazy" width="600" height="600" />
+              {data.time && <span class="act-card-time">{data.time}</span>}
+            </span>
+            <span class="act-card-title">{data.title}</span>
+          </button>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .act-grid {
+    list-style: none;
+    margin: 1.5rem auto 2rem;
+    padding: 0 1rem;
+    max-width: var(--page-max-width);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .act-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .act-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .act-card {
+    display: flex;
+    flex-direction: column;
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+  }
+
+  .act-card-visual {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+
+  .act-card-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s ease;
+  }
+
+  .act-card:hover .act-card-visual img,
+  .act-card:focus-visible .act-card-visual img {
+    transform: scale(1.03);
+  }
+
+  .act-card:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 3px;
+    border-radius: var(--radius);
+  }
+
+  .act-card-time {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.35rem 0.5rem;
+    background: rgba(29, 41, 44, 0.75);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .act-card-title {
+    display: block;
+    margin-top: 0.5rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--neutral-color);
+    line-height: 1.3;
+  }
+</style>

@@ -1,0 +1,15 @@
+:root {
+  --primary-color: #d19633;
+  --secondary-color: #941b24;
+  --neutral-color: #1d292c;
+  --neutral-soft-color: #2a242a;
+  --neutral-light-color: #f8f7f2;
+  --main-text-fontsize: 1.0625rem;
+  --main-text-fontfamily: "Quicksand", system-ui, sans-serif;
+  --main-title-fontfamily: "Lumios Marker", cursive;
+  --content-max-width: 52rem;
+  --page-max-width: 72rem;
+  --nav-height: 5rem;
+  --radius: 0.35rem;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.12);
+}

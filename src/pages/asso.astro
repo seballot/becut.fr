@@ -1,0 +1,117 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="L'association">
+  <section class="section-band">
+    <div class="prose">
+      <p>
+        Nous souhaitons promouvoir et valoriser la <strong>culture vivante des danses
+        dites trad/folk</strong>, autant dans les pratiques artistiques que sociales :
+        transmission de la « tradition » et des fondamentaux, expérimentations et
+        expressions contemporaines, espaces inclusifs respectueux et bienveillants,
+        accessibilité et expertise, partage, poésie.
+      </p>
+      <p>
+        Nous souhaitons aussi mettre à l'honneur les <strong>mythes et légendes de la Haute
+        Lande</strong>, ainsi qu'une danse endémique du territoire : le <strong>congò</strong>.
+      </p>
+    </div>
+  </section>
+
+  <section class="asso-grid">
+    <div class="prose">
+      <h2>Qui se cache derrière tout ça ?</h2>
+      <p>
+        Notre association réunit quatre dans'heureuses des Landes vivants et/ou actifs sur
+        le territoire de la Haute Lande. Nous sommes quatre passionné·e·s de danses
+        traditionnelles qui se sont rencontré·e·s autour d'un projet culturel ancré sur notre
+        territoire, le projet de l'Homme Debout, en 2022. Depuis, nous ne nous sommes jamais
+        vraiment quitté·e·s et nous nous retrouvons toujours autour de projets culturels,
+        fédérateurs et collectifs tels que Musicalarue, l'association Vert de Terre, les
+        Cercles de Gascogne, mais surtout pour battre le plancher des bals locaux et de toute
+        la France.
+      </p>
+    </div>
+    <img
+      class="team-photo"
+      src="/images/asso/equipe.jpg"
+      alt="L'équipe de l'association"
+      width={400}
+      height={400}
+      loading="lazy"
+    />
+  </section>
+
+  <section class="asso-name">
+    <img
+      src="/images/asso/logo-association.png"
+      alt="Logo de l'association"
+      width={300}
+      height={300}
+      loading="lazy"
+    />
+    <div class="prose">
+      <h2>Pourquoi ce nom d'association ?</h2>
+      <p>
+        Tout d'abord « Quatre », c'est nous mais c'est aussi le chiffre que l'on ne dit pas,
+        dans les chants traditionnels comme dans certaines histoires contées ! C'est
+        également le nombre de personnes nécessaires pour danser le congò, danse
+        traditionnelle de Gascogne. Enfin, lou Becut (le Bécut), créature fantastique et
+        terrifiante bien connue des légendes landaises, est celui dont on ne préfère pas
+        prononcer le nom au risque de le réveiller. Mieux vaut laisser place à notre
+        imagination que de le voir en vrai !
+      </p>
+      <p>
+        Ça ne casse pas quatre pattes à un bécut, c'est aussi un clin d'œil à l'expression
+        « Ça ne casse pas trois pattes à un canard » signifiant que quelque chose n'est pas
+        compliqué, ni extraordinaire, comme notre projet qui se veut simple et sans
+        prétentions.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .asso-grid {
+    display: grid;
+    gap: 2rem;
+    max-width: var(--page-max-width);
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .asso-grid {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  .team-photo {
+    border-radius: 50%;
+    width: min(100%, 400px);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .asso-name {
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--page-max-width);
+    margin: 2rem auto 3rem;
+    padding: 0 1.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .asso-name {
+      grid-template-columns: minmax(12rem, 300px) 1fr;
+    }
+  }
+
+  .asso-name h2,
+  .asso-grid h2 {
+    text-align: left;
+  }
+</style>

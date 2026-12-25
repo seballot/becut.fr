@@ -1,0 +1,23 @@
+{
+  "name": "becut.fr",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "migrate": "node scripts/migrate.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@astrojs/mdx": "^8.2.1",
+    "astro": "^7.5.2",
+    "js-yaml": "^5.6.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  }
+}

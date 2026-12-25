@@ -1,0 +1,111 @@
+---
+interface Props {
+  poster: string;
+  horns?: string;
+  alt?: string;
+}
+
+const { poster, horns, alt = "Affiche du Bal de l'imprononçable" } = Astro.props;
+---
+
+<div class="bal-affiche-stage">
+  <div class="bal-affiche-pivot">
+    <div class="bal-affiche-card">
+      <div class="bal-affiche-stack">
+        <img class="bal-affiche-poster" src={poster} alt={alt} width={420} height={594} />
+        <span class="bal-affiche-shade" aria-hidden="true"></span>
+        {horns && (
+          <img class="bal-affiche-horns" src={horns} alt="" aria-hidden="true" />
+        )}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pivot = document.querySelector(".bal-affiche-pivot");
+  const shade = document.querySelector(".bal-affiche-shade");
+  if (!pivot || !shade) {
+    /* static page without affiche */
+  } else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    (pivot as HTMLElement).style.transform = "rotateY(-8deg)";
+    (shade as HTMLElement).style.opacity = "0.2";
+  } else {
+    const period = 3000;
+    const maxY = 17;
+    const maxOpacity = 0.8;
+
+    function easeInOut(t: number) {
+      return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    }
+
+    function frame(now: number) {
+      const half = (now % period) / (period / 2);
+      const segment = half < 1 ? half : 2 - half;
+      const e = easeInOut(segment);
+      const angleY = -maxY + 2 * maxY * e;
+      const opacity = ((angleY + maxY) / (2 * maxY)) * maxOpacity;
+      (pivot as HTMLElement).style.transform = `rotateY(${angleY}deg)`;
+      (shade as HTMLElement).style.opacity = String(opacity);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+</script>
+
+<style>
+  .bal-affiche-stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 1.5rem 1rem;
+    perspective: 1400px;
+    perspective-origin: 50% 45%;
+  }
+
+  .bal-affiche-pivot {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .bal-affiche-card {
+    width: min(78vw, 420px);
+    transform-style: preserve-3d;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow:
+      0 28px 60px rgba(0, 0, 0, 0.55),
+      0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .bal-affiche-stack {
+    position: relative;
+    line-height: 0;
+  }
+
+  .bal-affiche-poster {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .bal-affiche-shade,
+  .bal-affiche-horns {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .bal-affiche-shade {
+    background: #000;
+    opacity: 0;
+  }
+
+  .bal-affiche-horns {
+    object-fit: contain;
+    left: -2px;
+    top: -19px;
+  }
+</style>
